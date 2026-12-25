@@ -218,10 +218,8 @@ def streamlit_dialog():
         "designed to turn pure Python scripts into interactive web applications in minutes."
     )
     st.markdown(
-        "- **Pure Python Backend:** No complex HTML/JS routing needed for server-side scraping.
-"
-        "- **Multithreaded Execution:** Queries multiple search engines simultaneously.
-"
+        "- **Pure Python Backend:** No complex HTML/JS routing needed for server-side scraping.\n"
+        "- **Multithreaded Execution:** Queries multiple search engines simultaneously.\n"
         "- **Open Source:** Hosted directly from GitHub via Streamlit Community Cloud."
     )
     if st.button("Close"):
