@@ -48,9 +48,9 @@ TIME_FILTERS = {
 }
 
 SAFE_SEARCH = {
+    "Strict": "strict",
     "Moderate": "moderate",
-    "Off (Unfiltered)": "off",
-    "Strict": "strict"
+    "Off (Unfiltered)": "off"
 }
 
 FILETYPES = {
@@ -351,7 +351,6 @@ st.markdown(f"""
         display: flex !important;
         align-items: center !important;
     }}
-    /* Hide the extra vertical block height caused by the invisible anchor span in the first column */
     [data-testid="stHorizontalBlock"]:has(.footer-bar-anchor) [data-testid="stVerticalBlock"] {{
         gap: 0 !important;
     }}
@@ -775,7 +774,6 @@ with main_area:
                         </div>
                         """, unsafe_allow_html=True)
 
-# --- FIXED BOTTOM BAR (Aligned on one line + Smooth Hover Animations) ---
 f_col1, f_col2, f_col3, f_col4 = st.columns(4)
 with f_col1:
     st.markdown('<span class="footer-bar-anchor" style="display:none;"></span>', unsafe_allow_html=True)
