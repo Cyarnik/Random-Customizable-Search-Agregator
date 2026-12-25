@@ -148,7 +148,7 @@ st.markdown(f"""
 
     .block-container {{
         padding-top: 2rem !important;
-        padding-bottom: 95px !important;
+        padding-bottom: 85px !important;
         max-width: 100% !important;
     }}
 
@@ -329,7 +329,7 @@ st.markdown(f"""
         border-color: {p_col};
     }}
 
-    /* Fixed Bottom Bar with Native Streamlit Buttons (No page reload / no links!) */
+    /* Clean Google-style Flat Text Buttons in Fixed Bottom Footer */
     [data-testid="stHorizontalBlock"]:has(.footer-bar-anchor) {{
         position: fixed !important;
         bottom: 0 !important;
@@ -337,32 +337,47 @@ st.markdown(f"""
         width: 100% !important;
         background-color: #171717 !important;
         border-top: 1px solid #303134 !important;
-        padding: 10px 28px !important;
+        padding: 10px 32px !important;
         z-index: 999990 !important;
-        gap: 10px !important;
+        display: flex !important;
+        justify-content: flex-start !important;
         align-items: center !important;
+        gap: 24px !important;
+    }}
+    [data-testid="stHorizontalBlock"]:has(.footer-bar-anchor) > [data-testid="stColumn"] {{
+        width: auto !important;
+        flex: none !important;
+        min-width: auto !important;
     }}
     [data-testid="stHorizontalBlock"]:has(.footer-bar-anchor) .stButton > button {{
-        background-color: #242528 !important;
-        color: #BDC1C6 !important;
-        border: 1px solid #3C4043 !important;
-        border-radius: 18px !important;
-        padding: 4px 16px !important;
-        height: 34px !important;
-        font-family: 'Google Sans', 'Roboto', sans-serif !important;
-        font-size: 13.5px !important;
-        font-weight: 500 !important;
-        transition: all 0.2s cubic-bezier(0.22, 1, 0.36, 1) !important;
+        background: transparent !important;
+        border: none !important;
+        box-shadow: none !important;
+        color: #9AA0A6 !important;
+        padding: 4px 2px !important;
+        height: auto !important;
+        min-height: 0 !important;
+        font-family: 'Roboto', sans-serif !important;
+        font-size: 14px !important;
+        font-weight: 400 !important;
+        border-radius: 0 !important;
+        transition: color 0.15s ease !important;
     }}
     [data-testid="stHorizontalBlock"]:has(.footer-bar-anchor) .stButton > button:hover {{
-        background-color: #303134 !important;
-        border-color: {p_col} !important;
-        color: {p_col} !important;
-        transform: translateY(-2px) !important;
-        box-shadow: 0 3px 10px rgba(0, 0, 0, 0.35) !important;
+        background: transparent !important;
+        border: none !important;
+        color: #E8EAED !important;
+        text-decoration: underline !important;
+        transform: none !important;
+        box-shadow: none !important;
     }}
+    [data-testid="stHorizontalBlock"]:has(.footer-bar-anchor) .stButton > button:focus,
     [data-testid="stHorizontalBlock"]:has(.footer-bar-anchor) .stButton > button:active {{
-        transform: scale(0.96) !important;
+        background: transparent !important;
+        border: none !important;
+        box-shadow: none !important;
+        color: {p_col} !important;
+        transform: none !important;
     }}
 
     /* Slide-in Right Drawer */
@@ -733,26 +748,26 @@ with main_area:
                         </div>
                         """, unsafe_allow_html=True)
 
-# --- FIXED BOTTOM BAR WITH NATIVE STREAMLIT BUTTONS ---
-f_col1, f_col2, f_col3, f_col4, _ = st.columns([1.4, 1.6, 1.0, 1.0, 5.0])
+# --- FIXED BOTTOM BAR (Flat Google-style buttons without reload) ---
+f_col1, f_col2, f_col3, f_col4 = st.columns(4)
 with f_col1:
     st.markdown('<span class="footer-bar-anchor" style="display:none;"></span>', unsafe_allow_html=True)
-    if st.button("All about Streamlit", key="btn_footer_streamlit", use_container_width=True):
+    if st.button("All about Streamlit", key="btn_footer_streamlit"):
         st.session_state.show_streamlit_modal = True
         st.session_state.active_drawer = None
         st.rerun()
 
 with f_col2:
-    if st.button("How Aggregator works", key="btn_footer_how", use_container_width=True):
+    if st.button("How Aggregator works", key="btn_footer_how"):
         st.session_state.active_drawer = None if st.session_state.active_drawer == "how" else "how"
         st.rerun()
 
 with f_col3:
-    if st.button("Privacy", key="btn_footer_privacy", use_container_width=True):
+    if st.button("Privacy", key="btn_footer_privacy"):
         st.session_state.active_drawer = None if st.session_state.active_drawer == "privacy" else "privacy"
         st.rerun()
 
 with f_col4:
-    if st.button("Terms", key="btn_footer_terms", use_container_width=True):
+    if st.button("Terms", key="btn_footer_terms"):
         st.session_state.active_drawer = None if st.session_state.active_drawer == "terms" else "terms"
         st.rerun()
