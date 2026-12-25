@@ -53,8 +53,8 @@ st.markdown("""
     /* Centered Google Hero */
     .google-hero-empty {
         text-align: center;
-        margin-top: 15vh;
-        margin-bottom: 26px;
+        margin-top: 18vh;
+        margin-bottom: 28px;
     }
     .google-hero-empty h1 {
         font-size: 56px;
@@ -68,8 +68,8 @@ st.markdown("""
     .google-hero-compact {
         display: flex;
         align-items: center;
-        gap: 12px;
-        margin-bottom: 12px;
+        gap: 10px;
+        margin-bottom: 14px;
     }
     .google-hero-compact h2 {
         font-size: 24px;
@@ -78,22 +78,59 @@ st.markdown("""
         color: #E8EAED;
     }
 
-    /* Google Pill Search Input */
-    .stTextInput input {
+    /* Unified Google-style Search Bar Pill Container */
+    [data-testid="stHorizontalBlock"]:has(.search-pill-anchor) {
         background-color: #303134 !important;
-        color: #E8EAED !important;
         border: 1px solid #5F6368 !important;
         border-radius: 28px !important;
-        padding: 13px 24px !important;
-        font-size: 16px !important;
-        height: 48px !important;
+        padding: 4px 6px 4px 18px !important;
+        align-items: center !important;
         box-shadow: 0 1px 6px rgba(0, 0, 0, 0.28);
-        transition: all 0.2s ease;
+        transition: border-color 0.2s ease, box-shadow 0.2s ease;
+        gap: 0 !important;
     }
-    .stTextInput input:hover, .stTextInput input:focus {
-        background-color: #303134 !important;
+    [data-testid="stHorizontalBlock"]:has(.search-pill-anchor):hover,
+    [data-testid="stHorizontalBlock"]:has(.search-pill-anchor):focus-within {
         border-color: #8AB4F8 !important;
         box-shadow: 0 2px 10px rgba(0, 0, 0, 0.45) !important;
+    }
+
+    /* Clean borderless input inside the pill */
+    [data-testid="stHorizontalBlock"]:has(.search-pill-anchor) .stTextInput > div,
+    [data-testid="stHorizontalBlock"]:has(.search-pill-anchor) .stTextInput [data-baseweb="input"],
+    [data-testid="stHorizontalBlock"]:has(.search-pill-anchor) .stTextInput [data-baseweb="base-input"] {
+        background-color: transparent !important;
+        border: none !important;
+        box-shadow: none !important;
+    }
+    [data-testid="stHorizontalBlock"]:has(.search-pill-anchor) .stTextInput input {
+        background-color: transparent !important;
+        color: #E8EAED !important;
+        border: none !important;
+        box-shadow: none !important;
+        padding: 8px 8px 8px 4px !important;
+        font-size: 16px !important;
+        height: 40px !important;
+    }
+
+    /* Search button embedded inside the right side of the pill (like "AI Mode ->") */
+    [data-testid="stHorizontalBlock"]:has(.search-pill-anchor) .stButton > button {
+        background-color: #3C4043 !important;
+        color: #E8EAED !important;
+        border: 1px solid #5F6368 !important;
+        border-radius: 22px !important;
+        padding: 0 18px !important;
+        height: 38px !important;
+        font-family: 'Google Sans', 'Roboto', sans-serif !important;
+        font-weight: 500 !important;
+        font-size: 14px !important;
+        white-space: nowrap !important;
+        transition: all 0.15s ease;
+    }
+    [data-testid="stHorizontalBlock"]:has(.search-pill-anchor) .stButton > button:hover {
+        background-color: #4A4D51 !important;
+        border-color: #8AB4F8 !important;
+        color: #8AB4F8 !important;
     }
 
     [data-baseweb="select"] > div {
@@ -102,18 +139,16 @@ st.markdown("""
         border-radius: 12px !important;
     }
 
-    /* Authentic Google Dark Buttons */
+    /* General Buttons (e.g. Close panel) */
     .stButton > button {
         background-color: #303134 !important;
         color: #E8EAED !important;
         border: 1px solid #303134 !important;
-        border-radius: 4px !important;
+        border-radius: 8px !important;
         padding: 0 16px !important;
         height: 36px !important;
         font-family: 'Roboto', sans-serif !important;
-        font-weight: 400 !important;
         font-size: 14px !important;
-        transition: all 0.15s ease;
     }
     .stButton > button:hover {
         border-color: #5F6368 !important;
@@ -172,7 +207,7 @@ st.markdown("""
         vertical-align: middle;
     }
 
-    /* Exact Google Bottom Footer */
+    /* Bottom Footer with all links grouped on the left */
     .fixed-footer {
         position: fixed;
         bottom: 0;
@@ -182,14 +217,15 @@ st.markdown("""
         border-top: 1px solid #303134;
         padding: 14px 32px;
         display: flex;
-        justify-content: space-between;
+        justify-content: flex-start;
         align-items: center;
         z-index: 999999;
         font-size: 14px;
     }
     .footer-group {
         display: flex;
-        gap: 28px;
+        gap: 26px;
+        flex-wrap: wrap;
     }
     .footer-link {
         color: #9AA0A6 !important;
@@ -382,20 +418,19 @@ with main_area:
             unsafe_allow_html=True
         )
 
-        _, center_col, _ = st.columns([1.2, 2.2, 1.2])
+        _, center_col, _ = st.columns([1.1, 2.4, 1.1])
         with center_col:
-            query = st.text_input(
-                "Search query",
-                key="search_input",
-                placeholder="",
-                label_visibility="collapsed"
-            )
-            st.write("")
-            _, b1, b2, _ = st.columns([0.6, 1.3, 1.3, 0.6])
-            with b1:
-                search_clicked = st.button("Aggregator Search", use_container_width=True)
-            with b2:
-                lucky_clicked = st.button("I'm Feeling Lucky", use_container_width=True)
+            in_col, btn_col = st.columns([4.5, 1.3], vertical_alignment="center")
+            with in_col:
+                st.markdown('<span class="search-pill-anchor" style="display:none;"></span>', unsafe_allow_html=True)
+                query = st.text_input(
+                    "Search query",
+                    key="search_input",
+                    placeholder="Search the web or specific platforms...",
+                    label_visibility="collapsed"
+                )
+            with btn_col:
+                search_clicked = st.button("Search →", use_container_width=True)
     else:
         st.markdown(
             f"""
@@ -405,17 +440,18 @@ with main_area:
             """,
             unsafe_allow_html=True
         )
-        search_col, btn1_col, btn2_col, _ = st.columns([2.6, 0.9, 0.9, 1.2])
+        search_col, _ = st.columns([3.4, 1.6])
         with search_col:
-            query = st.text_input(
-                "Search query",
-                key="search_input",
-                label_visibility="collapsed"
-            )
-        with btn1_col:
-            search_clicked = st.button("Search", use_container_width=True)
-        with btn2_col:
-            lucky_clicked = st.button("Lucky", use_container_width=True)
+            in_col, btn_col = st.columns([4.8, 1.2], vertical_alignment="center")
+            with in_col:
+                st.markdown('<span class="search-pill-anchor" style="display:none;"></span>', unsafe_allow_html=True)
+                query = st.text_input(
+                    "Search query",
+                    key="search_input",
+                    label_visibility="collapsed"
+                )
+            with btn_col:
+                search_clicked = st.button("Search →", use_container_width=True)
 
         if not engines:
             st.warning("Please select at least one search engine in the left sidebar (top-left arrow)!")
@@ -424,7 +460,7 @@ with main_area:
             final_query = f"{query.strip()} {site_filter}".strip()
             
             st.markdown(
-                f"<div style='margin: 10px 0 8px 0; color: #9AA0A6; font-size: 13px;'>"
+                f"<div style='margin: 12px 0 8px 0; color: #9AA0A6; font-size: 13px;'>"
                 f"{icon_html('maintenance', 15)} Query dispatched: <code style='background:#303134; color:#8AB4F8; padding:2px 8px; border-radius:6px;'>{final_query}</code>"
                 f"</div>",
                 unsafe_allow_html=True
@@ -456,11 +492,7 @@ with main_area:
                 if not final_list:
                     st.error("No results found. Try disabling the platform filter or choosing another engine.")
                 else:
-                    if lucky_clicked:
-                        final_list = [final_list[0]]
-                        st.info("Showing the top consensus match across your selected engines:")
-                    else:
-                        st.caption(f"About {len(final_list)} unique results merged")
+                    st.caption(f"About {len(final_list)} unique results merged")
                     
                     for item in final_list:
                         chips_html = "".join([f'<span class="google-chip">{src}</span>' for src in item["sources"]])
@@ -481,8 +513,6 @@ st.markdown("""
     <div class="footer-group">
         <a href="?info=streamlit" target="_self" class="footer-link">All about Streamlit</a>
         <a href="?info=how" target="_self" class="footer-link">How Aggregator works</a>
-    </div>
-    <div class="footer-group">
         <a href="?info=privacy" target="_self" class="footer-link">Privacy</a>
         <a href="?info=terms" target="_self" class="footer-link">Terms</a>
     </div>
