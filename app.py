@@ -30,6 +30,21 @@ MODES = {
     "Custom Domain...": "CUSTOM"
 }
 
+# Mapping UI names to ddgs backend identifiers
+AVAILABLE_ENGINES = {
+    "Auto (Smart Fallback)": "auto",
+    "Google": "google",
+    "Yandex": "yandex",
+    "Bing": "bing",
+    "Brave": "brave",
+    "DuckDuckGo": "duckduckgo",
+    "Startpage": "startpage",
+    "Yahoo": "yahoo",
+    "Wikipedia": "wikipedia",
+    "Mojeek": "mojeek",
+    "Grokipedia": "grokipedia"
+}
+
 REGIONS = {
     "Global / Worldwide": "wt-wt",
     "Russia (RU)": "ru-ru",
@@ -329,7 +344,7 @@ st.markdown(f"""
         border-color: {p_col};
     }}
 
-    /* Fixed Bottom Bar with Smooth Underline & Lift Animations + Perfect Baseline Alignment */
+    /* Fixed Bottom Bar with Smooth Underline & Lift Animations */
     [data-testid="stHorizontalBlock"]:has(.footer-bar-anchor) {{
         position: fixed !important;
         bottom: 0 !important;
@@ -482,9 +497,9 @@ with st.sidebar:
 
         engines = st.multiselect(
             "Active search engines",
-            options=["DuckDuckGo", "Bing", "Brave", "Mojeek"],
-            default=["DuckDuckGo", "Bing"],
-            help="Selected engines run in parallel."
+            options=list(AVAILABLE_ENGINES.keys()),
+            default=["Bing", "Brave", "Google"],
+            help="Selected engines run in parallel. Note: Cloud IPs may occasionally get rate-limited by DuckDuckGo or Mojeek."
         )
 
         max_res = st.slider("Results per engine", min_value=3, max_value=20, value=6)
@@ -543,6 +558,12 @@ with st.sidebar:
             help="Displays the exact compiled search string above results."
         )
 
+        show_engine_status = st.toggle(
+            "Show engine health status",
+            value=True,
+            help="Shows how many links each selected engine returned (or if it timed out/blocked the cloud IP)."
+        )
+
     st.divider()
     st.markdown(
         f"""
@@ -572,7 +593,7 @@ if drawer_area:
                 <p>This is a free, open-source meta-search aggregator that merges results from multiple search engines in real time:</p>
                 <ul>
                     <li><b>1. Smart Query Routing:</b> Automatically injects platform operators (like <code>site:fandom.com</code>, <code>site:steampowered.com</code>, or custom domains) along with file type and time filters.</li>
-                    <li><b>2. Parallel Engine Queries:</b> Dispatches simultaneous threads to DuckDuckGo, Bing, Brave, and Mojeek.</li>
+                    <li><b>2. Parallel Engine Queries:</b> Dispatches simultaneous threads to Bing, Brave, Google, Yandex, DuckDuckGo, Startpage, and more.</li>
                     <li><b>3. Deduplication & Consensus:</b> Removes duplicate URLs and boosts links confirmed by multiple engines at once.</li>
                 </ul>
             </div>
@@ -586,7 +607,7 @@ if drawer_area:
                 <p><b>Privacy is NOT guaranteed.</b> Please keep the following in mind when using this tool:</p>
                 <ul>
                     <li><b>Public Cloud Hosting:</b> This is a free, open-source hobby project hosted on public cloud infrastructure (Streamlit Community Cloud) — not a hardened anonymity network.</li>
-                    <li><b>Upstream Search Engines:</b> Your search queries are forwarded directly to third-party search providers (DuckDuckGo, Bing, Brave, Mojeek), which process requests under their own policies.</li>
+                    <li><b>Upstream Search Engines:</b> Your search queries are forwarded directly to third-party search providers, which process requests under their own policies.</li>
                     <li><b>No Sensitive Data:</b> Avoid entering passwords, private tokens, or confidential personal data into the search bar. Still, it's open-source and pretty awesome to experiment with!</li>
                 </ul>
             </div>
@@ -611,11 +632,11 @@ if drawer_area:
             st.session_state.active_drawer = None
             st.rerun()
 
-def fetch_from_engine(engine_name, final_query, limit, region_code, safesearch_lvl, timelimit_code):
+def fetch_from_engine(engine_label, final_query, limit, region_code, safesearch_lvl, timelimit_code):
     results = []
+    backend = AVAILABLE_ENGINES.get(engine_label, engine_label.lower())
     try:
-        backend = engine_name.lower()
-        raw_data = DDGS().text(
+        raw_data = DDGS(timeout=10).text(
             final_query,
             region=region_code,
             safesearch=safesearch_lvl,
@@ -629,11 +650,13 @@ def fetch_from_engine(engine_name, final_query, limit, region_code, safesearch_l
                 "title": item.get("title", "No title"),
                 "href": item.get("href", ""),
                 "body": item.get("body", ""),
-                "sources": [engine_name]
+                "sources": [engine_label]
             })
+        status = f"✅ {engine_label}: {len(results)}" if results else f"⚠️ {engine_label}: 0 (empty/blocked)"
+        return results, status
     except Exception as e:
-        st.toast(f"Engine {engine_name} failed to respond: {e}")
-    return results
+        err_short = str(e).split("\n")[0][:45]
+        return [], f"❌ {engine_label}: error ({err_short})"
 
 with main_area:
     current_query = st.session_state.get("search_input", "").strip()
@@ -721,6 +744,7 @@ with main_area:
 
             with st.spinner(f"Searching across {', '.join(engines)}..."):
                 all_results = []
+                engine_statuses = []
                 
                 with ThreadPoolExecutor() as executor:
                     futures = [
@@ -736,7 +760,12 @@ with main_area:
                         for eng in engines
                     ]
                     for future in futures:
-                        all_results.extend(future.result())
+                        res_batch, status_msg = future.result()
+                        all_results.extend(res_batch)
+                        engine_statuses.append(status_msg)
+
+                if show_engine_status and engine_statuses:
+                    st.caption("Engine status: " + "  •  ".join(engine_statuses))
                 
                 merged_results = {}
                 for item in all_results:
@@ -755,7 +784,7 @@ with main_area:
                 final_list.sort(key=lambda x: len(x["sources"]), reverse=True)
 
                 if not final_list:
-                    st.error("No results found with the current filters. Try relaxing some constraints in the sidebar.")
+                    st.error("No results found. DuckDuckGo or Mojeek often block datacenter IPs — try enabling Bing, Brave, Google, or Yandex in the sidebar.")
                 else:
                     st.caption(f"About {len(final_list)} unique results merged")
                     
