@@ -32,6 +32,11 @@ st.markdown("""
         font-family: 'Google Sans', 'Roboto', sans-serif !important;
     }
 
+    /* Hide anchor links on headings */
+    [data-testid="stHeaderActionElements"] {
+        display: none !important;
+    }
+
     header[data-testid="stHeader"] {
         background-color: transparent !important;
     }
@@ -78,43 +83,43 @@ st.markdown("""
         color: #E8EAED;
     }
 
-    /* Unified Google-style Search Bar Pill Container */
-    [data-testid="stHorizontalBlock"]:has(.search-pill-anchor) {
+    /* Target ONLY the inner nested horizontal block holding the search pill */
+    [data-testid="stHorizontalBlock"]:has(.search-pill-anchor):not(:has([data-testid="stHorizontalBlock"])) {
         background-color: #303134 !important;
         border: 1px solid #5F6368 !important;
         border-radius: 28px !important;
-        padding: 4px 6px 4px 18px !important;
+        padding: 4px 6px 4px 20px !important;
         align-items: center !important;
         box-shadow: 0 1px 6px rgba(0, 0, 0, 0.28);
         transition: border-color 0.2s ease, box-shadow 0.2s ease;
-        gap: 0 !important;
+        gap: 8px !important;
     }
-    [data-testid="stHorizontalBlock"]:has(.search-pill-anchor):hover,
-    [data-testid="stHorizontalBlock"]:has(.search-pill-anchor):focus-within {
+    [data-testid="stHorizontalBlock"]:has(.search-pill-anchor):not(:has([data-testid="stHorizontalBlock"])):hover,
+    [data-testid="stHorizontalBlock"]:has(.search-pill-anchor):not(:has([data-testid="stHorizontalBlock"])):focus-within {
         border-color: #8AB4F8 !important;
         box-shadow: 0 2px 10px rgba(0, 0, 0, 0.45) !important;
     }
 
     /* Clean borderless input inside the pill */
-    [data-testid="stHorizontalBlock"]:has(.search-pill-anchor) .stTextInput > div,
-    [data-testid="stHorizontalBlock"]:has(.search-pill-anchor) .stTextInput [data-baseweb="input"],
-    [data-testid="stHorizontalBlock"]:has(.search-pill-anchor) .stTextInput [data-baseweb="base-input"] {
+    [data-testid="stHorizontalBlock"]:has(.search-pill-anchor):not(:has([data-testid="stHorizontalBlock"])) .stTextInput > div,
+    [data-testid="stHorizontalBlock"]:has(.search-pill-anchor):not(:has([data-testid="stHorizontalBlock"])) .stTextInput [data-baseweb="input"],
+    [data-testid="stHorizontalBlock"]:has(.search-pill-anchor):not(:has([data-testid="stHorizontalBlock"])) .stTextInput [data-baseweb="base-input"] {
         background-color: transparent !important;
         border: none !important;
         box-shadow: none !important;
     }
-    [data-testid="stHorizontalBlock"]:has(.search-pill-anchor) .stTextInput input {
+    [data-testid="stHorizontalBlock"]:has(.search-pill-anchor):not(:has([data-testid="stHorizontalBlock"])) .stTextInput input {
         background-color: transparent !important;
         color: #E8EAED !important;
         border: none !important;
         box-shadow: none !important;
-        padding: 8px 8px 8px 4px !important;
+        padding: 8px 4px !important;
         font-size: 16px !important;
         height: 40px !important;
     }
 
-    /* Search button embedded inside the right side of the pill (like "AI Mode ->") */
-    [data-testid="stHorizontalBlock"]:has(.search-pill-anchor) .stButton > button {
+    /* Search button embedded inside the right side of the pill */
+    [data-testid="stHorizontalBlock"]:has(.search-pill-anchor):not(:has([data-testid="stHorizontalBlock"])) .stButton > button {
         background-color: #3C4043 !important;
         color: #E8EAED !important;
         border: 1px solid #5F6368 !important;
@@ -127,7 +132,7 @@ st.markdown("""
         white-space: nowrap !important;
         transition: all 0.15s ease;
     }
-    [data-testid="stHorizontalBlock"]:has(.search-pill-anchor) .stButton > button:hover {
+    [data-testid="stHorizontalBlock"]:has(.search-pill-anchor):not(:has([data-testid="stHorizontalBlock"])) .stButton > button:hover {
         background-color: #4A4D51 !important;
         border-color: #8AB4F8 !important;
         color: #8AB4F8 !important;
@@ -418,7 +423,7 @@ with main_area:
             unsafe_allow_html=True
         )
 
-        _, center_col, _ = st.columns([1.1, 2.4, 1.1])
+        _, center_col, _ = st.columns([1.2, 2.2, 1.2])
         with center_col:
             in_col, btn_col = st.columns([4.5, 1.3], vertical_alignment="center")
             with in_col:
