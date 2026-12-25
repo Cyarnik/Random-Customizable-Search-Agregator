@@ -88,7 +88,7 @@ st.markdown(f"""
         100% {{ opacity: 1; transform: translateY(0); }}
     }}
     @keyframes slideInRight {{
-        0% {{ opacity: 0; transform: translateX(35px); }}
+        0% {{ opacity: 0; transform: translateX(45px); }}
         100% {{ opacity: 1; transform: translateX(0); }}
     }}
     @keyframes gentleFloat {{
@@ -148,7 +148,7 @@ st.markdown(f"""
 
     .block-container {{
         padding-top: 2rem !important;
-        padding-bottom: 85px !important;
+        padding-bottom: 95px !important;
         max-width: 100% !important;
     }}
 
@@ -183,6 +183,7 @@ st.markdown(f"""
         color: #E8EAED;
     }}
 
+    /* Search Pill Container */
     [data-testid="stHorizontalBlock"]:has(.search-pill-anchor):not(:has([data-testid="stHorizontalBlock"])) {{
         background-color: #303134 !important;
         border: 1px solid #5F6368 !important;
@@ -328,56 +329,50 @@ st.markdown(f"""
         border-color: {p_col};
     }}
 
-    .fixed-footer {{
-        position: fixed;
-        bottom: 0;
-        left: 0;
-        width: 100%;
-        background-color: #171717;
-        border-top: 1px solid #303134;
-        padding: 14px 32px;
-        display: flex;
-        justify-content: flex-start;
-        align-items: center;
-        z-index: 999999;
-        font-size: 14px;
+    /* Fixed Bottom Bar with Native Streamlit Buttons (No page reload / no links!) */
+    [data-testid="stHorizontalBlock"]:has(.footer-bar-anchor) {{
+        position: fixed !important;
+        bottom: 0 !important;
+        left: 0 !important;
+        width: 100% !important;
+        background-color: #171717 !important;
+        border-top: 1px solid #303134 !important;
+        padding: 10px 28px !important;
+        z-index: 999990 !important;
+        gap: 10px !important;
+        align-items: center !important;
     }}
-    .footer-group {{
-        display: flex;
-        gap: 26px;
-        flex-wrap: wrap;
+    [data-testid="stHorizontalBlock"]:has(.footer-bar-anchor) .stButton > button {{
+        background-color: #242528 !important;
+        color: #BDC1C6 !important;
+        border: 1px solid #3C4043 !important;
+        border-radius: 18px !important;
+        padding: 4px 16px !important;
+        height: 34px !important;
+        font-family: 'Google Sans', 'Roboto', sans-serif !important;
+        font-size: 13.5px !important;
+        font-weight: 500 !important;
+        transition: all 0.2s cubic-bezier(0.22, 1, 0.36, 1) !important;
     }}
-    .footer-link {{
-        color: #9AA0A6 !important;
-        text-decoration: none !important;
-        cursor: pointer;
-        position: relative;
-        transition: color 0.2s ease;
-    }}
-    .footer-link:hover {{
+    [data-testid="stHorizontalBlock"]:has(.footer-bar-anchor) .stButton > button:hover {{
+        background-color: #303134 !important;
+        border-color: {p_col} !important;
         color: {p_col} !important;
+        transform: translateY(-2px) !important;
+        box-shadow: 0 3px 10px rgba(0, 0, 0, 0.35) !important;
     }}
-    .footer-link::after {{
-        content: '';
-        position: absolute;
-        width: 0;
-        height: 1.5px;
-        bottom: -3px;
-        left: 0;
-        background-color: {p_col};
-        transition: width 0.25s cubic-bezier(0.22, 1, 0.36, 1);
-    }}
-    .footer-link:hover::after {{
-        width: 100%;
+    [data-testid="stHorizontalBlock"]:has(.footer-bar-anchor) .stButton > button:active {{
+        transform: scale(0.96) !important;
     }}
 
+    /* Slide-in Right Drawer */
     .right-drawer {{
         background-color: #171717;
         border: 1px solid #3C4043;
-        border-radius: 16px;
+        border-radius: 18px;
         padding: 24px;
         box-shadow: -6px 6px 24px rgba(0, 0, 0, 0.55);
-        animation: slideInRight 0.3s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+        animation: slideInRight 0.32s cubic-bezier(0.22, 1, 0.36, 1) forwards;
     }}
     .right-drawer h3 {{
         color: {p_col};
@@ -388,21 +383,21 @@ st.markdown(f"""
     .right-drawer p, .right-drawer li {{
         color: #BDC1C6;
         font-size: 14px;
-        line-height: 1.6;
+        line-height: 1.65;
+    }}
+    .drawer-badge {{
+        display: inline-block;
+        background-color: #2B2D30;
+        color: {p_col};
+        border: 1px solid {p_col};
+        font-size: 12px;
+        font-weight: 500;
+        padding: 3px 10px;
+        border-radius: 12px;
+        margin-bottom: 12px;
     }}
 </style>
 """, unsafe_allow_html=True)
-
-params = st.query_params
-if "info" in params:
-    val = params["info"]
-    if val == "streamlit":
-        st.session_state.show_streamlit_modal = True
-        st.session_state.active_drawer = None
-    elif val in ["how", "privacy", "terms"]:
-        st.session_state.active_drawer = val
-        st.session_state.show_streamlit_modal = False
-    st.query_params.clear()
 
 @st.dialog("About Streamlit")
 def streamlit_dialog():
@@ -519,7 +514,7 @@ with st.sidebar:
     )
 
 if st.session_state.active_drawer:
-    main_area, drawer_area = st.columns([2.4, 1], gap="large")
+    main_area, drawer_area = st.columns([2.35, 1.05], gap="large")
 else:
     main_area = st.container()
     drawer_area = None
@@ -531,12 +526,13 @@ if drawer_area:
         if drawer_type == "how":
             st.markdown(f"""
             <div class="right-drawer">
+                <span class="drawer-badge">Open-Source Meta-Search</span>
                 <h3>{icon_html('info', 22)} How Aggregator Works</h3>
-                <p>This meta-search tool queries multiple search backends in parallel without storing personal search histories:</p>
+                <p>This is a free, open-source meta-search aggregator that merges results from multiple search engines in real time:</p>
                 <ul>
-                    <li><b>1. Query Compilation:</b> Combines your query with site filters, file types, time limits, and domain blacklists.</li>
-                    <li><b>2. Parallel Fetching:</b> Dispatches simultaneous threads to DuckDuckGo, Bing, Brave, or Mojeek.</li>
-                    <li><b>3. Deduplication & Consensus:</b> Merges identical URLs and boosts links found across multiple engines.</li>
+                    <li><b>1. Smart Query Routing:</b> Automatically injects platform operators (like <code>site:fandom.com</code>, <code>site:steampowered.com</code>, or custom domains) along with file type and time filters.</li>
+                    <li><b>2. Parallel Engine Queries:</b> Dispatches simultaneous threads to DuckDuckGo, Bing, Brave, and Mojeek.</li>
+                    <li><b>3. Deduplication & Consensus:</b> Removes duplicate URLs and boosts links confirmed by multiple engines at once.</li>
                 </ul>
             </div>
             """, unsafe_allow_html=True)
@@ -544,12 +540,13 @@ if drawer_area:
         elif drawer_type == "privacy":
             st.markdown(f"""
             <div class="right-drawer">
-                <h3>{icon_html('privacy', 22)} Privacy Policy</h3>
-                <p>Your searches are private by design:</p>
+                <span class="drawer-badge">Free Public Project</span>
+                <h3>{icon_html('privacy', 22)} Privacy Disclaimer</h3>
+                <p><b>Privacy is NOT guaranteed.</b> Please keep the following in mind when using this tool:</p>
                 <ul>
-                    <li><b>Zero Tracking:</b> No advertising cookies, analytics trackers, or user profiling.</li>
-                    <li><b>No Query Logs:</b> Search terms are processed in memory and discarded immediately after rendering results.</li>
-                    <li><b>Server Proxy:</b> Upstream search engines see the server's IP address rather than your personal device IP.</li>
+                    <li><b>Public Cloud Hosting:</b> This is a free, open-source hobby project hosted on public cloud infrastructure (Streamlit Community Cloud) — not a hardened anonymity network.</li>
+                    <li><b>Upstream Search Engines:</b> Your search queries are forwarded directly to third-party search providers (DuckDuckGo, Bing, Brave, Mojeek), which process requests under their own policies.</li>
+                    <li><b>No Sensitive Data:</b> Avoid entering passwords, private tokens, or confidential personal data into the search bar. Still, it's open-source and pretty awesome to experiment with!</li>
                 </ul>
             </div>
             """, unsafe_allow_html=True)
@@ -557,18 +554,19 @@ if drawer_area:
         elif drawer_type == "terms":
             st.markdown(f"""
             <div class="right-drawer">
-                <h3>{icon_html('document', 22)} Terms of Service</h3>
-                <p>By using Custom Search Aggregator, you agree to the following:</p>
+                <span class="drawer-badge">Community & Open Source</span>
+                <h3>{icon_html('document', 22)} Terms of Use</h3>
+                <p>This free public project is provided "as is" for fun, research, and everyday searching:</p>
                 <ul>
-                    <li><b>Third-Party Content:</b> All links, titles, and snippets are indexed from external search engines.</li>
-                    <li><b>Fair Use:</b> Please avoid automated scraping or excessive rapid requests.</li>
-                    <li><b>As-Is Availability:</b> Provided free of charge for personal and educational research.</li>
+                    <li><b>Free & Open Source:</b> Anyone can inspect, fork, or self-host the source code directly from GitHub.</li>
+                    <li><b>No Guarantees:</b> Because it relies on free public endpoints, uptime, speed, and privacy are not guaranteed.</li>
+                    <li><b>Third-Party Links:</b> All search results belong to their respective external websites. Have fun exploring!</li>
                 </ul>
             </div>
             """, unsafe_allow_html=True)
 
         st.write("")
-        if st.button("Close panel", key="close_drawer_btn", use_container_width=True):
+        if st.button("Close panel ✕", key="close_drawer_btn", use_container_width=True):
             st.session_state.active_drawer = None
             st.rerun()
 
@@ -735,13 +733,26 @@ with main_area:
                         </div>
                         """, unsafe_allow_html=True)
 
-st.markdown("""
-<div class="fixed-footer">
-    <div class="footer-group">
-        <a href="?info=streamlit" target="_self" class="footer-link">All about Streamlit</a>
-        <a href="?info=how" target="_self" class="footer-link">How Aggregator works</a>
-        <a href="?info=privacy" target="_self" class="footer-link">Privacy</a>
-        <a href="?info=terms" target="_self" class="footer-link">Terms</a>
-    </div>
-</div>
-""", unsafe_allow_html=True)
+# --- FIXED BOTTOM BAR WITH NATIVE STREAMLIT BUTTONS ---
+f_col1, f_col2, f_col3, f_col4, _ = st.columns([1.4, 1.6, 1.0, 1.0, 5.0])
+with f_col1:
+    st.markdown('<span class="footer-bar-anchor" style="display:none;"></span>', unsafe_allow_html=True)
+    if st.button("All about Streamlit", key="btn_footer_streamlit", use_container_width=True):
+        st.session_state.show_streamlit_modal = True
+        st.session_state.active_drawer = None
+        st.rerun()
+
+with f_col2:
+    if st.button("How Aggregator works", key="btn_footer_how", use_container_width=True):
+        st.session_state.active_drawer = None if st.session_state.active_drawer == "how" else "how"
+        st.rerun()
+
+with f_col3:
+    if st.button("Privacy", key="btn_footer_privacy", use_container_width=True):
+        st.session_state.active_drawer = None if st.session_state.active_drawer == "privacy" else "privacy"
+        st.rerun()
+
+with f_col4:
+    if st.button("Terms", key="btn_footer_terms", use_container_width=True):
+        st.session_state.active_drawer = None if st.session_state.active_drawer == "terms" else "terms"
+        st.rerun()
