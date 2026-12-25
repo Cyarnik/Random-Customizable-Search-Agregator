@@ -1,4 +1,4 @@
-from concurrent.futures import ThreadPoolExecutor
+ from concurrent.futures import ThreadPoolExecutor
 from ddgs import DDGS
 import streamlit as st
 
@@ -110,6 +110,53 @@ st.markdown(f"""
     @keyframes gentleFloat {{
         0%, 100% {{ transform: translateY(0px); }}
         50% {{ transform: translateY(-4px); }}
+    }}
+
+    /* 5-second delayed attention bounce for the Settings (sidebar) toggle button */
+    @keyframes settingsAttentionBounce {{
+        0% {{
+            transform: translateY(0) scale(1);
+            box-shadow: 0 0 0 0 {g_col};
+        }}
+        18% {{
+            transform: translateY(-10px) scale(1.22);
+            box-shadow: 0 8px 18px {g_col};
+            background-color: #3C4043;
+            border-color: {p_col};
+        }}
+        34% {{
+            transform: translateY(0) scale(0.95);
+        }}
+        50% {{
+            transform: translateY(-7px) scale(1.15);
+            box-shadow: 0 6px 14px {g_col};
+        }}
+        68% {{
+            transform: translateY(0) scale(0.98);
+        }}
+        82% {{
+            transform: translateY(-3px) scale(1.06);
+        }}
+        100% {{
+            transform: translateY(0) scale(1);
+            box-shadow: 0 0 0 0 transparent;
+        }}
+    }}
+
+    /* Target Streamlit's top-left sidebar expand/collapse button (both old and new Streamlit versions) */
+    [data-testid="stExpandSidebarButton"],
+    [data-testid="collapsedControl"],
+    button[kind="headerNoPadding"] {{
+        border-radius: 14px !important;
+        border: 1px solid rgba(255, 255, 255, 0.12) !important;
+        background-color: #2B2D30 !important;
+        transition: border-color 0.2s ease, background-color 0.2s ease !important;
+        animation: settingsAttentionBounce 1.15s cubic-bezier(0.28, 0.84, 0.42, 1) 5s 2 !important;
+    }}
+    [data-testid="stExpandSidebarButton"]:hover,
+    [data-testid="collapsedControl"]:hover {{
+        border-color: {p_col} !important;
+        background-color: #3C4043 !important;
     }}
 
     html, body, [class*="css"], .stApp {{
