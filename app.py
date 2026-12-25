@@ -9,7 +9,8 @@ def icon_html(icon_name, size=24, style="fluency"):
 st.set_page_config(
     page_title="Custom Search Aggregator",
     page_icon="https://img.icons8.com/fluency/48/search.png",
-    layout="wide"
+    layout="wide",
+    initial_sidebar_state="collapsed"
 )
 
 if "active_drawer" not in st.session_state:
@@ -31,9 +32,11 @@ st.markdown("""
         font-family: 'Google Sans', 'Roboto', sans-serif !important;
     }
 
-    footer {visibility: hidden;}
-    .block-container {
-        padding-bottom: 80px !important;
+    header[data-testid="stHeader"] {
+        background-color: transparent !important;
+    }
+    .stAppDeployButton, #MainMenu, footer {
+        display: none !important;
     }
 
     [data-testid="stSidebar"] {
@@ -41,31 +44,49 @@ st.markdown("""
         border-right: 1px solid #303134;
     }
 
-    .google-hero {
-        text-align: center;
-        margin-top: 30px;
-        margin-bottom: 24px;
-    }
-    .google-hero h1 {
-        font-size: 42px;
-        font-weight: 500;
-        letter-spacing: -0.5px;
-        margin-bottom: 6px;
-        color: #E8EAED;
-    }
-    .google-hero p {
-        color: #9AA0A6;
-        font-size: 15px;
-        margin: 0;
+    .block-container {
+        padding-top: 2rem !important;
+        padding-bottom: 80px !important;
+        max-width: 100% !important;
     }
 
+    /* Centered Google Hero */
+    .google-hero-empty {
+        text-align: center;
+        margin-top: 15vh;
+        margin-bottom: 26px;
+    }
+    .google-hero-empty h1 {
+        font-size: 56px;
+        font-weight: 500;
+        letter-spacing: -1px;
+        margin: 0;
+        color: #E8EAED;
+    }
+
+    /* Compact Header when results are displayed */
+    .google-hero-compact {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        margin-bottom: 12px;
+    }
+    .google-hero-compact h2 {
+        font-size: 24px;
+        font-weight: 500;
+        margin: 0;
+        color: #E8EAED;
+    }
+
+    /* Google Pill Search Input */
     .stTextInput input {
         background-color: #303134 !important;
         color: #E8EAED !important;
         border: 1px solid #5F6368 !important;
         border-radius: 28px !important;
-        padding: 14px 24px !important;
+        padding: 13px 24px !important;
         font-size: 16px !important;
+        height: 48px !important;
         box-shadow: 0 1px 6px rgba(0, 0, 0, 0.28);
         transition: all 0.2s ease;
     }
@@ -81,13 +102,15 @@ st.markdown("""
         border-radius: 12px !important;
     }
 
+    /* Authentic Google Dark Buttons */
     .stButton > button {
         background-color: #303134 !important;
         color: #E8EAED !important;
         border: 1px solid #303134 !important;
         border-radius: 4px !important;
-        padding: 8px 18px !important;
-        font-family: 'Google Sans', sans-serif !important;
+        padding: 0 16px !important;
+        height: 36px !important;
+        font-family: 'Roboto', sans-serif !important;
         font-weight: 400 !important;
         font-size: 14px !important;
         transition: all 0.15s ease;
@@ -97,11 +120,13 @@ st.markdown("""
         background-color: #3C4043 !important;
     }
 
+    /* Google Result Card */
     .google-card {
         background-color: #202124;
         border-bottom: 1px solid #3C4043;
-        padding: 18px 8px;
-        margin-bottom: 6px;
+        padding: 16px 8px;
+        margin-bottom: 4px;
+        max-width: 720px;
         transition: background-color 0.15s ease;
     }
     .google-card:hover {
@@ -132,7 +157,6 @@ st.markdown("""
         font-size: 14px;
         color: #BDC1C6;
         line-height: 1.58;
-        max-width: 780px;
     }
 
     .google-chip {
@@ -140,14 +164,15 @@ st.markdown("""
         background-color: #303134;
         color: #8AB4F8;
         border: 1px solid #5F6368;
-        font-size: 11.5px;
+        font-size: 11px;
         font-weight: 500;
-        padding: 2px 10px;
+        padding: 1px 9px;
         border-radius: 12px;
         margin-left: 8px;
         vertical-align: middle;
     }
 
+    /* Exact Google Bottom Footer */
     .fixed-footer {
         position: fixed;
         bottom: 0;
@@ -155,35 +180,39 @@ st.markdown("""
         width: 100%;
         background-color: #171717;
         border-top: 1px solid #303134;
-        padding: 12px 28px;
+        padding: 14px 32px;
         display: flex;
         justify-content: space-between;
         align-items: center;
-        z-index: 999;
-        font-size: 13.5px;
+        z-index: 999999;
+        font-size: 14px;
     }
     .footer-group {
         display: flex;
-        gap: 24px;
+        gap: 28px;
     }
     .footer-link {
         color: #9AA0A6 !important;
         text-decoration: none !important;
         cursor: pointer;
-        transition: color 0.15s ease;
     }
     .footer-link:hover {
         color: #E8EAED !important;
         text-decoration: underline !important;
     }
 
+    /* Slide-in Right Drawer */
+    @keyframes slideInRight {
+        from { transform: translateX(40px); opacity: 0; }
+        to { transform: translateX(0); opacity: 1; }
+    }
     .right-drawer {
         background-color: #171717;
         border: 1px solid #3C4043;
-        border-radius: 20px;
+        border-radius: 16px;
         padding: 24px;
-        box-shadow: -4px 4px 20px rgba(0, 0, 0, 0.5);
-        margin-top: 10px;
+        box-shadow: -6px 6px 24px rgba(0, 0, 0, 0.55);
+        animation: slideInRight 0.25s ease-out;
     }
     .right-drawer h3 {
         color: #8AB4F8;
@@ -217,11 +246,11 @@ def streamlit_dialog():
         "This search aggregator is powered by **Streamlit** — an open-source Python framework "
         "designed to turn pure Python scripts into interactive web applications in minutes."
     )
-    st.markdown(
-        "- **Pure Python Backend:** No complex HTML/JS routing needed for server-side scraping.\n"
-        "- **Multithreaded Execution:** Queries multiple search engines simultaneously.\n"
-        "- **Open Source:** Hosted directly from GitHub via Streamlit Community Cloud."
-    )
+    st.markdown("""
+- **Pure Python Backend:** No complex HTML/JS routing needed for server-side scraping.
+- **Multithreaded Execution:** Queries multiple search engines simultaneously.
+- **Open Source:** Hosted directly from GitHub via Streamlit Community Cloud.
+""")
     if st.button("Close"):
         st.session_state.show_streamlit_modal = False
         st.rerun()
@@ -270,7 +299,7 @@ with st.sidebar:
     )
 
 if st.session_state.active_drawer:
-    main_area, drawer_area = st.columns([2.3, 1], gap="large")
+    main_area, drawer_area = st.columns([2.4, 1], gap="large")
 else:
     main_area = st.container()
     drawer_area = None
@@ -323,57 +352,80 @@ if drawer_area:
             st.session_state.active_drawer = None
             st.rerun()
 
+def fetch_from_engine(engine_name, final_query, limit):
+    results = []
+    try:
+        backend = engine_name.lower()
+        raw_data = DDGS().text(final_query, backend=backend, max_results=limit)
+        
+        for item in raw_data:
+            results.append({
+                "title": item.get("title", "No title"),
+                "href": item.get("href", ""),
+                "body": item.get("body", ""),
+                "sources": [engine_name]
+            })
+    except Exception as e:
+        st.toast(f"Engine {engine_name} failed to respond: {e}")
+    return results
+
 with main_area:
-    st.markdown(
-        f"""
-        <div class="google-hero">
-            <h1>{icon_html('search', 42)} Custom Search Aggregator</h1>
-            <p>Search across specific platforms and merge results from multiple engines.</p>
-        </div>
-        """,
-        unsafe_allow_html=True
-    )
+    current_query = st.session_state.get("search_input", "").strip()
 
-    _, center_col, _ = st.columns([0.5, 3, 0.5])
-    with center_col:
-        query = st.text_input(
-            "Search query",
-            placeholder="Search the web or specific platforms...",
-            label_visibility="collapsed"
+    if not current_query:
+        st.markdown(
+            f"""
+            <div class="google-hero-empty">
+                <h1>{icon_html('search', 52)} Aggregator</h1>
+            </div>
+            """,
+            unsafe_allow_html=True
         )
-        btn_col1, btn_col2 = st.columns([1, 1])
-        with btn_col1:
-            search_clicked = st.button("Aggregator Search", use_container_width=True)
-        with btn_col2:
-            lucky_clicked = st.button("I'm Feeling Lucky", use_container_width=True)
 
-    def fetch_from_engine(engine_name, final_query, limit):
-        results = []
-        try:
-            backend = engine_name.lower()
-            raw_data = DDGS().text(final_query, backend=backend, max_results=limit)
-            
-            for item in raw_data:
-                results.append({
-                    "title": item.get("title", "No title"),
-                    "href": item.get("href", ""),
-                    "body": item.get("body", ""),
-                    "sources": [engine_name]
-                })
-        except Exception as e:
-            st.toast(f"Engine {engine_name} failed to respond: {e}")
-        return results
+        _, center_col, _ = st.columns([1.2, 2.2, 1.2])
+        with center_col:
+            query = st.text_input(
+                "Search query",
+                key="search_input",
+                placeholder="",
+                label_visibility="collapsed"
+            )
+            st.write("")
+            _, b1, b2, _ = st.columns([0.6, 1.3, 1.3, 0.6])
+            with b1:
+                search_clicked = st.button("Aggregator Search", use_container_width=True)
+            with b2:
+                lucky_clicked = st.button("I'm Feeling Lucky", use_container_width=True)
+    else:
+        st.markdown(
+            f"""
+            <div class="google-hero-compact">
+                {icon_html('search', 28)} <h2>Aggregator</h2>
+            </div>
+            """,
+            unsafe_allow_html=True
+        )
+        search_col, btn1_col, btn2_col, _ = st.columns([2.6, 0.9, 0.9, 1.2])
+        with search_col:
+            query = st.text_input(
+                "Search query",
+                key="search_input",
+                label_visibility="collapsed"
+            )
+        with btn1_col:
+            search_clicked = st.button("Search", use_container_width=True)
+        with btn2_col:
+            lucky_clicked = st.button("Lucky", use_container_width=True)
 
-    if (search_clicked or lucky_clicked or query) and query.strip():
         if not engines:
-            st.warning("Please select at least one search engine in the left sidebar!")
+            st.warning("Please select at least one search engine in the left sidebar (top-left arrow)!")
         else:
             site_filter = MODES[selected_mode]
             final_query = f"{query.strip()} {site_filter}".strip()
             
             st.markdown(
-                f"<div style='margin: 16px 0 12px 0; color: #9AA0A6; font-size: 13px;'>"
-                f"{icon_html('maintenance', 16)} Query dispatched: <code style='background:#303134; color:#8AB4F8; padding:3px 8px; border-radius:6px;'>{final_query}</code>"
+                f"<div style='margin: 10px 0 8px 0; color: #9AA0A6; font-size: 13px;'>"
+                f"{icon_html('maintenance', 15)} Query dispatched: <code style='background:#303134; color:#8AB4F8; padding:2px 8px; border-radius:6px;'>{final_query}</code>"
                 f"</div>",
                 unsafe_allow_html=True
             )
