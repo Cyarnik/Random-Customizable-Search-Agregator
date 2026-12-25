@@ -329,7 +329,7 @@ st.markdown(f"""
         border-color: {p_col};
     }}
 
-    /* Clean Google-style Flat Text Buttons in Fixed Bottom Footer */
+    /* Fixed Bottom Bar with Smooth Underline & Lift Animations + Perfect Baseline Alignment */
     [data-testid="stHorizontalBlock"]:has(.footer-bar-anchor) {{
         position: fixed !important;
         bottom: 0 !important;
@@ -337,17 +337,29 @@ st.markdown(f"""
         width: 100% !important;
         background-color: #171717 !important;
         border-top: 1px solid #303134 !important;
-        padding: 10px 32px !important;
+        padding: 12px 32px !important;
         z-index: 999990 !important;
         display: flex !important;
         justify-content: flex-start !important;
         align-items: center !important;
-        gap: 24px !important;
+        gap: 26px !important;
     }}
     [data-testid="stHorizontalBlock"]:has(.footer-bar-anchor) > [data-testid="stColumn"] {{
         width: auto !important;
         flex: none !important;
         min-width: auto !important;
+        display: flex !important;
+        align-items: center !important;
+    }}
+    /* Hide the extra vertical block height caused by the invisible anchor span in the first column */
+    [data-testid="stHorizontalBlock"]:has(.footer-bar-anchor) [data-testid="stVerticalBlock"] {{
+        gap: 0 !important;
+    }}
+    [data-testid="stHorizontalBlock"]:has(.footer-bar-anchor) .stElementContainer:has(.footer-bar-anchor) {{
+        display: none !important;
+    }}
+    [data-testid="stHorizontalBlock"]:has(.footer-bar-anchor) .stButton {{
+        margin: 0 !important;
     }}
     [data-testid="stHorizontalBlock"]:has(.footer-bar-anchor) .stButton > button {{
         background: transparent !important;
@@ -355,29 +367,44 @@ st.markdown(f"""
         box-shadow: none !important;
         color: #9AA0A6 !important;
         padding: 4px 2px !important;
-        height: auto !important;
-        min-height: 0 !important;
-        font-family: 'Roboto', sans-serif !important;
+        margin: 0 !important;
+        height: 28px !important;
+        min-height: 28px !important;
+        line-height: 20px !important;
+        font-family: 'Google Sans', 'Roboto', sans-serif !important;
         font-size: 14px !important;
         font-weight: 400 !important;
         border-radius: 0 !important;
-        transition: color 0.15s ease !important;
+        position: relative !important;
+        overflow: visible !important;
+        transition: color 0.22s ease, transform 0.22s cubic-bezier(0.22, 1, 0.36, 1) !important;
+    }}
+    [data-testid="stHorizontalBlock"]:has(.footer-bar-anchor) .stButton > button::after {{
+        content: '' !important;
+        position: absolute !important;
+        bottom: 1px !important;
+        left: 0 !important;
+        width: 100% !important;
+        height: 2px !important;
+        background-color: {p_col} !important;
+        transform: scaleX(0) !important;
+        transform-origin: left center !important;
+        transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1) !important;
     }}
     [data-testid="stHorizontalBlock"]:has(.footer-bar-anchor) .stButton > button:hover {{
         background: transparent !important;
         border: none !important;
-        color: #E8EAED !important;
-        text-decoration: underline !important;
-        transform: none !important;
+        color: {p_col} !important;
+        text-decoration: none !important;
+        transform: translateY(-2px) !important;
         box-shadow: none !important;
     }}
-    [data-testid="stHorizontalBlock"]:has(.footer-bar-anchor) .stButton > button:focus,
+    [data-testid="stHorizontalBlock"]:has(.footer-bar-anchor) .stButton > button:hover::after {{
+        transform: scaleX(1) !important;
+    }}
     [data-testid="stHorizontalBlock"]:has(.footer-bar-anchor) .stButton > button:active {{
-        background: transparent !important;
-        border: none !important;
-        box-shadow: none !important;
-        color: {p_col} !important;
-        transform: none !important;
+        transform: translateY(0px) scale(0.97) !important;
+        color: {h_col} !important;
     }}
 
     /* Slide-in Right Drawer */
@@ -748,7 +775,7 @@ with main_area:
                         </div>
                         """, unsafe_allow_html=True)
 
-# --- FIXED BOTTOM BAR (Flat Google-style buttons without reload) ---
+# --- FIXED BOTTOM BAR (Aligned on one line + Smooth Hover Animations) ---
 f_col1, f_col2, f_col3, f_col4 = st.columns(4)
 with f_col1:
     st.markdown('<span class="footer-bar-anchor" style="display:none;"></span>', unsafe_allow_html=True)
