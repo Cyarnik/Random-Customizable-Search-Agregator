@@ -1,4 +1,4 @@
- from concurrent.futures import ThreadPoolExecutor
+from concurrent.futures import ThreadPoolExecutor
 from ddgs import DDGS
 import streamlit as st
 
@@ -143,7 +143,6 @@ st.markdown(f"""
         }}
     }}
 
-    /* Target Streamlit's top-left sidebar expand/collapse button (both old and new Streamlit versions) */
     [data-testid="stExpandSidebarButton"],
     [data-testid="collapsedControl"],
     button[kind="headerNoPadding"] {{
