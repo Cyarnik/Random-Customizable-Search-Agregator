@@ -30,7 +30,6 @@ MODES = {
     "Custom Domain...": "CUSTOM"
 }
 
-# Mapping UI names to ddgs backend identifiers
 AVAILABLE_ENGINES = {
     "Auto (Smart Fallback)": "auto",
     "Google": "google",
@@ -44,6 +43,8 @@ AVAILABLE_ENGINES = {
     "Mojeek": "mojeek",
     "Grokipedia": "grokipedia"
 }
+
+BENCHMARK_ENGINES = [k for k in AVAILABLE_ENGINES.keys() if k != "Auto (Smart Fallback)"]
 
 REGIONS = {
     "Global / Worldwide": "wt-wt",
@@ -169,12 +170,12 @@ st.markdown(f"""
 
     .google-hero-empty {{
         text-align: center;
-        margin-top: 17vh;
-        margin-bottom: 28px;
+        margin-top: 10vh;
+        margin-bottom: 24px;
         animation: fadeUpScale 0.55s cubic-bezier(0.22, 1, 0.36, 1) forwards;
     }}
     .google-hero-empty h1 {{
-        font-size: 56px;
+        font-size: 54px;
         font-weight: 500;
         letter-spacing: -1px;
         margin: 0;
@@ -283,6 +284,55 @@ st.markdown(f"""
         color: {p_col} !important;
         background-color: #3C4043 !important;
         transform: translateY(-1px);
+    }}
+
+    /* Startup Engine Probe Box */
+    .probe-panel {{
+        background-color: #171717;
+        border: 1px solid #303134;
+        border-radius: 18px;
+        padding: 16px 20px;
+        margin-top: 26px;
+        animation: fadeUpScale 0.65s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }}
+    .probe-header {{
+        font-family: 'Google Sans', 'Roboto', sans-serif;
+        font-size: 13.5px;
+        color: #9AA0A6;
+        margin-bottom: 12px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }}
+    .probe-grid {{
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+    }}
+    .probe-chip {{
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 5px 12px;
+        border-radius: 14px;
+        font-size: 12.5px;
+        font-weight: 500;
+        border: 1px solid #3C4043;
+        background-color: #202124;
+        opacity: 0;
+        animation: cardCascade 0.4s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }}
+    .probe-ok {{
+        border-color: rgba(129, 201, 149, 0.45);
+        color: #81C995;
+    }}
+    .probe-warn {{
+        border-color: rgba(253, 214, 99, 0.45);
+        color: #FDD663;
+    }}
+    .probe-err {{
+        border-color: rgba(242, 139, 130, 0.45);
+        color: #F28B82;
     }}
 
     .google-card {{
@@ -474,6 +524,55 @@ def streamlit_dialog():
 if st.session_state.show_streamlit_modal:
     streamlit_dialog()
 
+def fetch_from_engine(engine_label, final_query, limit, region_code="wt-wt", safesearch_lvl="moderate", timelimit_code=None):
+    results = []
+    backend = AVAILABLE_ENGINES.get(engine_label, engine_label.lower())
+    try:
+        raw_data = DDGS(timeout=8).text(
+            final_query,
+            region=region_code,
+            safesearch=safesearch_lvl,
+            timelimit=timelimit_code,
+            backend=backend,
+            max_results=limit
+        )
+        
+        for item in raw_data:
+            results.append({
+                "title": item.get("title", "No title"),
+                "href": item.get("href", ""),
+                "body": item.get("body", ""),
+                "sources": [engine_label]
+            })
+        if results:
+            return results, "ok", f"{engine_label}: {len(results)}"
+        else:
+            return [], "warn", f"{engine_label}: 0"
+    except Exception:
+        return [], "err", f"{engine_label}: blocked/err"
+
+# Run startup probe for ALL engines with query="google", limit=10 once per session
+if "startup_probe" not in st.session_state:
+    with st.spinner("Probing all 10 search engines with test query 'google' (10 results each)..."):
+        probe_results = []
+        with ThreadPoolExecutor(max_workers=len(BENCHMARK_ENGINES)) as executor:
+            futures = [
+                executor.submit(fetch_from_engine, eng, "google", 10)
+                for eng in BENCHMARK_ENGINES
+            ]
+            for future in futures:
+                _, state, label = future.result()
+                probe_results.append((state, label))
+        st.session_state.startup_probe = probe_results
+
+alive_default_engines = [
+    label.split(":")[0]
+    for state, label in st.session_state.startup_probe
+    if state == "ok"
+]
+if not alive_default_engines:
+    alive_default_engines = ["Bing", "Brave", "Google"]
+
 with st.sidebar:
     st.markdown(
         f"<h3 style='font-weight: 500; color: #E8EAED; margin-bottom: 14px;'>{icon_html('settings', 24)} Aggregator Settings</h3>",
@@ -498,11 +597,11 @@ with st.sidebar:
         engines = st.multiselect(
             "Active search engines",
             options=list(AVAILABLE_ENGINES.keys()),
-            default=["Bing", "Brave", "Google"],
-            help="Selected engines run in parallel. Note: Cloud IPs may occasionally get rate-limited by DuckDuckGo or Mojeek."
+            default=alive_default_engines,
+            help="Automatically pre-selected based on startup health check."
         )
 
-        max_res = st.slider("Results per engine", min_value=3, max_value=20, value=6)
+        max_res = st.slider("Results per engine", min_value=3, max_value=20, value=10)
 
     with st.expander("🎯 Precision Filters", expanded=False):
         selected_region = st.selectbox(
@@ -561,7 +660,7 @@ with st.sidebar:
         show_engine_status = st.toggle(
             "Show engine health status",
             value=True,
-            help="Shows how many links each selected engine returned (or if it timed out/blocked the cloud IP)."
+            help="Shows how many links each selected engine returned."
         )
 
     st.divider()
@@ -592,8 +691,8 @@ if drawer_area:
                 <h3>{icon_html('info', 22)} How Aggregator Works</h3>
                 <p>This is a free, open-source meta-search aggregator that merges results from multiple search engines in real time:</p>
                 <ul>
-                    <li><b>1. Smart Query Routing:</b> Automatically injects platform operators (like <code>site:fandom.com</code>, <code>site:steampowered.com</code>, or custom domains) along with file type and time filters.</li>
-                    <li><b>2. Parallel Engine Queries:</b> Dispatches simultaneous threads to Bing, Brave, Google, Yandex, DuckDuckGo, Startpage, and more.</li>
+                    <li><b>1. Startup Engine Probe:</b> Automatically tests all 10 backends on page load with <code>"google"</code> (10 results) to see which engines are responsive from this cloud server.</li>
+                    <li><b>2. Smart Query Routing:</b> Injects platform operators (like <code>site:fandom.com</code>, <code>site:steampowered.com</code>, or custom domains) along with file type and time filters.</li>
                     <li><b>3. Deduplication & Consensus:</b> Removes duplicate URLs and boosts links confirmed by multiple engines at once.</li>
                 </ul>
             </div>
@@ -632,32 +731,6 @@ if drawer_area:
             st.session_state.active_drawer = None
             st.rerun()
 
-def fetch_from_engine(engine_label, final_query, limit, region_code, safesearch_lvl, timelimit_code):
-    results = []
-    backend = AVAILABLE_ENGINES.get(engine_label, engine_label.lower())
-    try:
-        raw_data = DDGS(timeout=10).text(
-            final_query,
-            region=region_code,
-            safesearch=safesearch_lvl,
-            timelimit=timelimit_code,
-            backend=backend,
-            max_results=limit
-        )
-        
-        for item in raw_data:
-            results.append({
-                "title": item.get("title", "No title"),
-                "href": item.get("href", ""),
-                "body": item.get("body", ""),
-                "sources": [engine_label]
-            })
-        status = f"✅ {engine_label}: {len(results)}" if results else f"⚠️ {engine_label}: 0 (empty/blocked)"
-        return results, status
-    except Exception as e:
-        err_short = str(e).split("\n")[0][:45]
-        return [], f"❌ {engine_label}: error ({err_short})"
-
 with main_area:
     current_query = st.session_state.get("search_input", "").strip()
 
@@ -684,6 +757,36 @@ with main_area:
                 )
             with btn_col:
                 search_clicked = st.button("Search →", key="hero_search_btn", use_container_width=True)
+
+            chips_markup = []
+            for idx, (state, label) in enumerate(st.session_state.startup_probe):
+                delay = idx * 0.04
+                icon_dot = "🟢" if state == "ok" else ("🟡" if state == "warn" else "🔴")
+                css_cls = f"probe-{state}"
+                chips_markup.append(
+                    f'<span class="probe-chip {css_cls}" style="animation-delay:{delay:.2f}s;">{icon_dot} {label}</span>'
+                )
+
+            st.markdown(
+                f"""
+                <div class="probe-panel">
+                    <div class="probe-header">
+                        <span>Startup Engine Probe • Test query: <code>"google"</code> (max 10)</span>
+                        <span>{len(alive_default_engines)}/{len(BENCHMARK_ENGINES)} online</span>
+                    </div>
+                    <div class="probe-grid">
+                        {"".join(chips_markup)}
+                    </div>
+                </div>
+                """,
+                unsafe_allow_html=True
+            )
+            st.write("")
+            _, retest_col, _ = st.columns([1.3, 1.4, 1.3])
+            with retest_col:
+                if st.button("Re-test all engines ↻", key="retest_engines_btn", use_container_width=True):
+                    del st.session_state["startup_probe"]
+                    st.rerun()
     else:
         st.markdown(
             f"""
@@ -760,9 +863,10 @@ with main_area:
                         for eng in engines
                     ]
                     for future in futures:
-                        res_batch, status_msg = future.result()
+                        res_batch, state, status_msg = future.result()
                         all_results.extend(res_batch)
-                        engine_statuses.append(status_msg)
+                        icon_dot = "✅" if state == "ok" else ("⚠️" if state == "warn" else "❌")
+                        engine_statuses.append(f"{icon_dot} {status_msg}")
 
                 if show_engine_status and engine_statuses:
                     st.caption("Engine status: " + "  •  ".join(engine_statuses))
