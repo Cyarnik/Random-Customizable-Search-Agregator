@@ -12,7 +12,12 @@ st.set_page_config(
     layout="wide"
 )
 
-st.markdown('''
+if "active_drawer" not in st.session_state:
+    st.session_state.active_drawer = None
+if "show_streamlit_modal" not in st.session_state:
+    st.session_state.show_streamlit_modal = False
+
+st.markdown("""
 <style>
     @import url('https://fonts.googleapis.com/css2?family=Google+Sans:wght@400;500;700&family=Roboto:wght@400;500&display=swap');
 
@@ -26,6 +31,11 @@ st.markdown('''
         font-family: 'Google Sans', 'Roboto', sans-serif !important;
     }
 
+    footer {visibility: hidden;}
+    .block-container {
+        padding-bottom: 80px !important;
+    }
+
     [data-testid="stSidebar"] {
         background-color: #171717 !important;
         border-right: 1px solid #303134;
@@ -33,7 +43,7 @@ st.markdown('''
 
     .google-hero {
         text-align: center;
-        margin-top: 20px;
+        margin-top: 30px;
         margin-bottom: 24px;
     }
     .google-hero h1 {
@@ -72,19 +82,19 @@ st.markdown('''
     }
 
     .stButton > button {
-        background-color: #8AB4F8 !important;
-        color: #202124 !important;
-        border: none !important;
-        border-radius: 20px !important;
-        padding: 10px 28px !important;
+        background-color: #303134 !important;
+        color: #E8EAED !important;
+        border: 1px solid #303134 !important;
+        border-radius: 4px !important;
+        padding: 8px 18px !important;
         font-family: 'Google Sans', sans-serif !important;
-        font-weight: 500 !important;
-        font-size: 14.5px !important;
-        transition: all 0.2s ease;
+        font-weight: 400 !important;
+        font-size: 14px !important;
+        transition: all 0.15s ease;
     }
     .stButton > button:hover {
-        background-color: #AECBFA !important;
-        box-shadow: 0 1px 6px rgba(138, 180, 248, 0.4);
+        border-color: #5F6368 !important;
+        background-color: #3C4043 !important;
     }
 
     .google-card {
@@ -137,8 +147,89 @@ st.markdown('''
         margin-left: 8px;
         vertical-align: middle;
     }
+
+    .fixed-footer {
+        position: fixed;
+        bottom: 0;
+        left: 0;
+        width: 100%;
+        background-color: #171717;
+        border-top: 1px solid #303134;
+        padding: 12px 28px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        z-index: 999;
+        font-size: 13.5px;
+    }
+    .footer-group {
+        display: flex;
+        gap: 24px;
+    }
+    .footer-link {
+        color: #9AA0A6 !important;
+        text-decoration: none !important;
+        cursor: pointer;
+        transition: color 0.15s ease;
+    }
+    .footer-link:hover {
+        color: #E8EAED !important;
+        text-decoration: underline !important;
+    }
+
+    .right-drawer {
+        background-color: #171717;
+        border: 1px solid #3C4043;
+        border-radius: 20px;
+        padding: 24px;
+        box-shadow: -4px 4px 20px rgba(0, 0, 0, 0.5);
+        margin-top: 10px;
+    }
+    .right-drawer h3 {
+        color: #8AB4F8;
+        margin-top: 0;
+        font-size: 20px;
+        font-weight: 500;
+    }
+    .right-drawer p, .right-drawer li {
+        color: #BDC1C6;
+        font-size: 14px;
+        line-height: 1.6;
+    }
 </style>
-''', unsafe_allow_html=True)
+""", unsafe_allow_html=True)
+
+params = st.query_params
+if "info" in params:
+    val = params["info"]
+    if val == "streamlit":
+        st.session_state.show_streamlit_modal = True
+        st.session_state.active_drawer = None
+    elif val in ["how", "privacy", "terms"]:
+        st.session_state.active_drawer = val
+        st.session_state.show_streamlit_modal = False
+    st.query_params.clear()
+
+@st.dialog("About Streamlit")
+def streamlit_dialog():
+    st.markdown(f"### {icon_html('code', 24)} Built with Streamlit", unsafe_allow_html=True)
+    st.write(
+        "This search aggregator is powered by **Streamlit** — an open-source Python framework "
+        "designed to turn pure Python scripts into interactive web applications in minutes."
+    )
+    st.markdown(
+        "- **Pure Python Backend:** No complex HTML/JS routing needed for server-side scraping.
+"
+        "- **Multithreaded Execution:** Queries multiple search engines simultaneously.
+"
+        "- **Open Source:** Hosted directly from GitHub via Streamlit Community Cloud."
+    )
+    if st.button("Close"):
+        st.session_state.show_streamlit_modal = False
+        st.rerun()
+
+if st.session_state.show_streamlit_modal:
+    streamlit_dialog()
 
 MODES = {
     "All Web (No filters)": "",
@@ -171,105 +262,179 @@ with st.sidebar:
 
     st.divider()
     st.markdown(
-        f'''
+        f"""
         <div style='color: #9AA0A6; font-size: 12.5px; line-height: 1.8;'>
             <div>{icon_html('google-logo', 16)} Styled with <a href='https://material.io' target='_blank' style='color: #8AB4F8; text-decoration: none;'>Material Design 3</a></div>
             <div>{icon_html('star', 16)} Icons by <a href='https://icons8.com' target='_blank' style='color: #8AB4F8; text-decoration: none;'>Icons8</a></div>
         </div>
-        ''',
+        """,
         unsafe_allow_html=True
     )
 
-st.markdown(
-    f'''
-    <div class="google-hero">
-        <h1>{icon_html('search', 42)} Custom Search Aggregator</h1>
-        <p>Search across specific platforms and merge results from multiple engines.</p>
-    </div>
-    ''',
-    unsafe_allow_html=True
-)
+if st.session_state.active_drawer:
+    main_area, drawer_area = st.columns([2.3, 1], gap="large")
+else:
+    main_area = st.container()
+    drawer_area = None
 
-_, center_col, _ = st.columns([1, 2.5, 1])
-with center_col:
-    query = st.text_input(
-        "Search query",
-        placeholder="Search the web or specific platforms...",
-        label_visibility="collapsed"
+if drawer_area:
+    with drawer_area:
+        drawer_type = st.session_state.active_drawer
+        
+        if drawer_type == "how":
+            st.markdown(f"""
+            <div class="right-drawer">
+                <h3>{icon_html('info', 22)} How Aggregator Works</h3>
+                <p>This meta-search tool queries multiple search backends in parallel without storing personal search histories:</p>
+                <ul>
+                    <li><b>1. Query Routing:</b> Appends targeted site operators (e.g., <code>site:fandom.com</code> or <code>site:steampowered.com</code>) based on your sidebar selection.</li>
+                    <li><b>2. Parallel Fetching:</b> Dispatches simultaneous threads to DuckDuckGo, Bing, Brave, or Mojeek.</li>
+                    <li><b>3. Deduplication & Ranking:</b> Merges identical URLs and ranks links found across multiple engines at the top.</li>
+                </ul>
+            </div>
+            """, unsafe_allow_html=True)
+            
+        elif drawer_type == "privacy":
+            st.markdown(f"""
+            <div class="right-drawer">
+                <h3>{icon_html('privacy', 22)} Privacy Policy</h3>
+                <p>Your searches are private by design:</p>
+                <ul>
+                    <li><b>Zero Tracking:</b> We do not use advertising cookies, analytics trackers, or user profiling.</li>
+                    <li><b>No Query Logs:</b> Search terms are processed in memory and discarded immediately after rendering results.</li>
+                    <li><b>Server Proxy:</b> Upstream search engines see the server's IP address rather than your personal device IP.</li>
+                </ul>
+            </div>
+            """, unsafe_allow_html=True)
+            
+        elif drawer_type == "terms":
+            st.markdown(f"""
+            <div class="right-drawer">
+                <h3>{icon_html('document', 22)} Terms of Service</h3>
+                <p>By using Custom Search Aggregator, you agree to the following:</p>
+                <ul>
+                    <li><b>Third-Party Content:</b> All links, titles, and snippets are indexed from external search engines. We do not host or control third-party websites.</li>
+                    <li><b>Fair Use:</b> Please avoid automated scraping or excessive rapid requests that may trigger upstream rate limits.</li>
+                    <li><b>As-Is Availability:</b> Provided free of charge for educational and personal research purposes.</li>
+                </ul>
+            </div>
+            """, unsafe_allow_html=True)
+
+        st.write("")
+        if st.button("Close panel", use_container_width=True):
+            st.session_state.active_drawer = None
+            st.rerun()
+
+with main_area:
+    st.markdown(
+        f"""
+        <div class="google-hero">
+            <h1>{icon_html('search', 42)} Custom Search Aggregator</h1>
+            <p>Search across specific platforms and merge results from multiple engines.</p>
+        </div>
+        """,
+        unsafe_allow_html=True
     )
-    btn_col1, btn_col2, btn_col3 = st.columns([1, 1, 1])
-    with btn_col2:
-        search_clicked = st.button("Google-style Search", use_container_width=True)
 
-def fetch_from_engine(engine_name, final_query, limit):
-    results = []
-    try:
-        backend = engine_name.lower()
-        raw_data = DDGS().text(final_query, backend=backend, max_results=limit)
-        
-        for item in raw_data:
-            results.append({
-                "title": item.get("title", "No title"),
-                "href": item.get("href", ""),
-                "body": item.get("body", ""),
-                "sources": [engine_name]
-            })
-    except Exception as e:
-        st.toast(f"Engine {engine_name} failed to respond: {e}")
-    return results
-
-if (search_clicked or query) and query.strip():
-    if not engines:
-        st.warning("Please select at least one search engine in the left sidebar!")
-    else:
-        site_filter = MODES[selected_mode]
-        final_query = f"{query.strip()} {site_filter}".strip()
-        
-        st.markdown(
-            f"<div style='margin: 16px 0 12px 0; color: #9AA0A6; font-size: 13px;'>"
-            f"{icon_html('maintenance', 16)} Query dispatched: <code style='background:#303134; color:#8AB4F8; padding:3px 8px; border-radius:6px;'>{final_query}</code>"
-            f"</div>",
-            unsafe_allow_html=True
+    _, center_col, _ = st.columns([0.5, 3, 0.5])
+    with center_col:
+        query = st.text_input(
+            "Search query",
+            placeholder="Search the web or specific platforms...",
+            label_visibility="collapsed"
         )
-        
-        with st.spinner(f"Searching across {', '.join(engines)}..."):
-            all_results = []
-            
-            with ThreadPoolExecutor() as executor:
-                futures = [
-                    executor.submit(fetch_from_engine, eng, final_query, max_res) 
-                    for eng in engines
-                ]
-                for future in futures:
-                    all_results.extend(future.result())
-            
-            merged_results = {}
-            for item in all_results:
-                url = item["href"]
-                if url in merged_results:
-                    if item["sources"][0] not in merged_results[url]["sources"]:
-                        merged_results[url]["sources"].extend(item["sources"])
-                else:
-                    merged_results[url] = item
+        btn_col1, btn_col2 = st.columns([1, 1])
+        with btn_col1:
+            search_clicked = st.button("Aggregator Search", use_container_width=True)
+        with btn_col2:
+            lucky_clicked = st.button("I'm Feeling Lucky", use_container_width=True)
 
-            final_list = list(merged_results.values())
-            final_list.sort(key=lambda x: len(x["sources"]), reverse=True)
+    def fetch_from_engine(engine_name, final_query, limit):
+        results = []
+        try:
+            backend = engine_name.lower()
+            raw_data = DDGS().text(final_query, backend=backend, max_results=limit)
+            
+            for item in raw_data:
+                results.append({
+                    "title": item.get("title", "No title"),
+                    "href": item.get("href", ""),
+                    "body": item.get("body", ""),
+                    "sources": [engine_name]
+                })
+        except Exception as e:
+            st.toast(f"Engine {engine_name} failed to respond: {e}")
+        return results
 
-            if not final_list:
-                st.error("No results found. Try disabling the platform filter or choosing another engine.")
-            else:
-                st.caption(f"About {len(final_list)} unique results merged")
+    if (search_clicked or lucky_clicked or query) and query.strip():
+        if not engines:
+            st.warning("Please select at least one search engine in the left sidebar!")
+        else:
+            site_filter = MODES[selected_mode]
+            final_query = f"{query.strip()} {site_filter}".strip()
+            
+            st.markdown(
+                f"<div style='margin: 16px 0 12px 0; color: #9AA0A6; font-size: 13px;'>"
+                f"{icon_html('maintenance', 16)} Query dispatched: <code style='background:#303134; color:#8AB4F8; padding:3px 8px; border-radius:6px;'>{final_query}</code>"
+                f"</div>",
+                unsafe_allow_html=True
+            )
+            
+            with st.spinner(f"Searching across {', '.join(engines)}..."):
+                all_results = []
                 
-                for item in final_list:
-                    chips_html = "".join([f'<span class="google-chip">{src}</span>' for src in item["sources"]])
+                with ThreadPoolExecutor() as executor:
+                    futures = [
+                        executor.submit(fetch_from_engine, eng, final_query, max_res) 
+                        for eng in engines
+                    ]
+                    for future in futures:
+                        all_results.extend(future.result())
+                
+                merged_results = {}
+                for item in all_results:
+                    url = item["href"]
+                    if url in merged_results:
+                        if item["sources"][0] not in merged_results[url]["sources"]:
+                            merged_results[url]["sources"].extend(item["sources"])
+                    else:
+                        merged_results[url] = item
+
+                final_list = list(merged_results.values())
+                final_list.sort(key=lambda x: len(x["sources"]), reverse=True)
+
+                if not final_list:
+                    st.error("No results found. Try disabling the platform filter or choosing another engine.")
+                else:
+                    if lucky_clicked:
+                        final_list = [final_list[0]]
+                        st.info("Showing the top consensus match across your selected engines:")
+                    else:
+                        st.caption(f"About {len(final_list)} unique results merged")
                     
-                    st.markdown(f'''
-                    <div class="google-card">
-                        <div class="google-card-url">{item['href']}</div>
-                        <div>
-                            <a href="{item['href']}" target="_blank" class="google-card-title">{item['title']}</a>
-                            {chips_html}
+                    for item in final_list:
+                        chips_html = "".join([f'<span class="google-chip">{src}</span>' for src in item["sources"]])
+                        
+                        st.markdown(f"""
+                        <div class="google-card">
+                            <div class="google-card-url">{item['href']}</div>
+                            <div>
+                                <a href="{item['href']}" target="_blank" class="google-card-title">{item['title']}</a>
+                                {chips_html}
+                            </div>
+                            <div class="google-card-body">{item['body']}</div>
                         </div>
-                        <div class="google-card-body">{item['body']}</div>
-                    </div>
-                    ''', unsafe_allow_html=True)
+                        """, unsafe_allow_html=True)
+
+st.markdown("""
+<div class="fixed-footer">
+    <div class="footer-group">
+        <a href="?info=streamlit" target="_self" class="footer-link">All about Streamlit</a>
+        <a href="?info=how" target="_self" class="footer-link">How Aggregator works</a>
+    </div>
+    <div class="footer-group">
+        <a href="?info=privacy" target="_self" class="footer-link">Privacy</a>
+        <a href="?info=terms" target="_self" class="footer-link">Terms</a>
+    </div>
+</div>
+""", unsafe_allow_html=True)
